@@ -551,8 +551,7 @@ export function ResumenPage() {
 
   // Caja del administrador de la sede. La caja chica es una sola: Gerencia la repone por transferencia,
   // se haya pagado cada gasto en efectivo o por Yape (el método queda solo como detalle del gasto).
-  // Lo repuesto que no alcanzó a marcar un gasto completo se descuenta de lo que falta reponer (solo para Gerencia).
-  const descuentoAFavor = isOwner ? Math.min(totalPendiente, saldo.sobrante) : 0;
+  // Lo repuesto que no alcanzó a marcar un gasto completo se descuenta de lo que falta reponer.
   const deudaNeta = Math.max(0, roundTwo(saldo.deuda - saldo.sobrante));
   const fondoTotal = roundTwo(fondoEf + fondoCt);
   const cajaAdmin = roundTwo(fondoTotal - deudaNeta);
@@ -841,9 +840,10 @@ export function ResumenPage() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1"><AlertTriangle size={16} className="text-amber-500" /><span className="text-xs text-muted-foreground">Por reponer</span></div>
-            <p className="text-xl font-bold text-amber-600">{formatMonto(roundTwo(totalPendiente - descuentoAFavor))}</p>
-            {descuentoAFavor > 0 && <p className="text-[11px] font-medium text-emerald-700">{formatMonto(totalPendiente)} en gastos − {formatMonto(descuentoAFavor)} ya repuestos</p>}
-            <p className="text-[11px] text-muted-foreground mt-0.5">Solo {isAnual ? filterAnio : mesLabel}. La deuda total con {encargado} está en «Reponer».</p>
+            {/* Lo que falta reponer de TODOS los meses (igual que «Total a reponer»): es la cifra para reponer.
+                Antes mostraba solo el mes elegido y se confundía con el total (caso Centro, dic-2026). */}
+            <p className="text-xl font-bold text-amber-600">{formatMonto(deudaNeta)}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Todo lo pendiente, de todos los meses. De {isAnual ? filterAnio : mesLabel}: {formatMonto(totalPendiente)}.</p>
           </CardContent>
         </Card>
         <Card>
